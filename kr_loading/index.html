@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="da">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Kyro Loading Screen</title>
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap");
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                height: 100%;
+                font-family: "Montserrat", sans-serif;
+                background: #121212;
+                overflow: hidden;
+                user-select: none;
+                cursor: default;
+            }
+            #background {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                background-size: cover;
+                background-position: center;
+                filter: brightness(0.45);
+                transition: background-image 1.5s ease-in-out;
+            }
+            .overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(18, 18, 18, 0.85);
+                z-index: 1;
+            }
+            .center-container {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                z-index: 2;
+            }
+            .logo {
+                width: 160px;
+                margin-bottom: 24px;
+                filter: drop-shadow(0 0 10px #4f7ea8);
+                animation: pulseGlow 3s ease-in-out infinite;
+            }
+            @keyframes pulseGlow {
+                0%,
+                100% {
+                    filter: drop-shadow(0 0 10px #4f7ea8);
+                    transform: scale(1);
+                }
+                50% {
+                    filter: drop-shadow(0 0 20px #4f7ea8);
+                    transform: scale(1.04);
+                }
+            }
+            .welcome-text {
+                font-size: 18px;
+                font-weight: 600;
+                color: #7a8ca5;
+                min-height: 26px;
+                margin-bottom: 8px;
+                letter-spacing: 0.05em;
+                filter: drop-shadow(0 0 6px #4f7ea8);
+            }
+            .discord-link {
+                position: relative;
+                font-size: 20px;
+                font-weight: 600;
+                color: #7a8ca5;
+                padding: 8px 24px;
+                letter-spacing: 0.06em;
+                cursor: pointer;
+                user-select: text;
+            }
+            .discord-link a {
+                color: #7a8ca5;
+                text-decoration: none;
+                border-bottom: 1.5px solid transparent;
+                transition: border-color 0.3s ease;
+            }
+            .discord-link a:hover {
+                border-color: #4f7ea8;
+            }
+            .discord-link::before {
+                content: "";
+                position: absolute;
+                inset: -6px -12px;
+                border: 2px solid #4f7ea8;
+                border-radius: 8px;
+                opacity: 0.45;
+                filter: drop-shadow(0 0 6px #4f7ea8);
+                animation: moveGlow 3.5s ease-in-out infinite;
+                pointer-events: none;
+            }
+            @keyframes moveGlow {
+                0%,
+                100% {
+                    transform: translateX(0);
+                    opacity: 0.45;
+                }
+                50% {
+                    transform: translateX(12px);
+                    opacity: 0.7;
+                }
+            }
+            .status-container {
+                position: fixed;
+                bottom: 30px;
+                left: 30px;
+                background: rgba(40, 40, 40, 0.85);
+                padding: 22px 25px;
+                border-radius: 14px;
+                width: 320px;
+                box-shadow: 0 0 18px rgba(60, 120, 160, 0.3), inset 0 0 14px rgba(60, 120, 160, 0.15);
+                user-select: none;
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+            }
+            .status-box {
+                background: rgba(30, 30, 30, 0.9);
+                padding: 14px 18px;
+                border-radius: 9px;
+                box-shadow: 0 0 10px rgba(79, 126, 168, 0.25), inset 0 0 8px rgba(79, 126, 168, 0.1);
+                color: #b0b8c1;
+                font-weight: 600;
+                font-size: 15.3px;
+                letter-spacing: 0.03em;
+                display: flex;
+                flex-direction: column;
+            }
+            .status-title {
+                margin-bottom: 6px;
+                color: #a0b1c2;
+                font-size: 13.5px;
+                letter-spacing: 0.06em;
+                font-weight: 500;
+            }
+            .progress-container {
+                background: #2a2a2a;
+                border-radius: 6px;
+                height: 12px;
+                overflow: hidden;
+            }
+            .load-progress {
+                height: 100%;
+                width: 0;
+                background: linear-gradient(90deg, #4f7ea8, #7da3c7);
+                border-radius: 6px;
+                transition: width 0.4s ease;
+            }
+            .dots {
+                color: #5d8cae;
+                filter: drop-shadow(0 0 6px #5d8cae);
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                margin-top: 4px;
+                align-self: flex-start;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="background" style="background-image: url('image/bg1.png');"></div>
+        <div class="overlay"></div>
+        <div class="center-container">
+            <img src="image/logo.png" alt="Logo" class="logo" />
+            <div class="welcome-text" id="welcomeText"></div>
+            <div class="discord-link">Join Discord: <a href="https://discord.gg/kyro" target="_blank">https://discord.gg/kyro</a></div>
+        </div>
+        <script>
+            const welcomeText = document.getElementById("welcomeText");
+            const messages = ["Velkommen til Kyro RP!", "God fornøjelse!", "Tjek Discord for info!"];
+            let msgIdx = 0,
+                charIdx = 0,
+                typing = true;
+            (function typeLoop() {
+                const msg = messages[msgIdx];
+                welcomeText.textContent = typing ? msg.slice(0, ++charIdx) : msg.slice(0, --charIdx);
+                if (typing && charIdx === msg.length) {
+                    typing = false;
+                    setTimeout(typeLoop, 1500);
+                } else if (!typing && charIdx === 0) {
+                    typing = true;
+                    msgIdx = (msgIdx + 1) % messages.length;
+                    setTimeout(typeLoop, 600);
+                } else setTimeout(typeLoop, typing ? 80 : 40);
+            })();
+        </script>
+    </body>
+</html>
